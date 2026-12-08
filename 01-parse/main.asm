@@ -8,18 +8,48 @@ section .text
     global _start
 
 parse:
-    ; Допълнете тук
+xor rax, rax
+.loop:
+    movzx rcx, byte [rsi]
+    cmp rcx, 0
+    je .done
+    sub rcx, '0'
+    imul rax, 10
+    add rax, rcx
+    inc rsi
+    jmp .loop
+.done:
     ret
 
 print:
-    ; Поставете функцията print от задачата в час
+    mov rcx, 10
+    lea rsi, [buffer + 19]
+    mov byte [rsi], 0
+
+.convert:
+    xor rdx, rdx
+    div rcx
+    add dl, '0'
+    dec rsi
+    mov [rsi], dl
+    test rax, rax
+    jnz .convert
+
+    mov rdx, buffer
+    add rdx, 20
+    sub rdx, rsi
+    dec rdx
+
+    mov rax, 1
+    mov rdi, 1
+    syscall
     ret
 
 _start:
     mov rsi, number
     call parse
 
-    ; Добавете 1 към полученото число
+    inc rax
 
     call print
 
